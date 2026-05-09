@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>陈小全标注进度</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:#0f0f0f;color:#e0e0e0;padding:20px;line-height:1.5}
+.c{max-width:900px;margin:0 auto}
+h1{font-size:24px;color:#fff;margin-bottom:4px}
+.s{color:#888;font-size:13px;margin-bottom:20px}
+.card{background:#1a1a1a;border-radius:10px;padding:16px;margin-bottom:14px;border:1px solid #2a2a2a}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{text-align:center}
+.sv{font-size:32px;font-weight:700;color:#60a5fa}
+.sl{font-size:11px;color:#888}
+.pb{width:100%;height:18px;background:#2a2a2a;border-radius:9px;overflow:hidden;margin-top:14px}
+.pf{height:100%;background:#60a5fa;border-radius:9px;transition:width .4s}
+.st{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:#aaa}
+.lg{background:#0f0f0f;border-radius:6px;padding:10px;font-family:monospace;font-size:11px;color:#999;max-height:240px;overflow-y:auto;white-space:pre-wrap}
+.ok{color:#4ade80}
+.warn{color:#fbbf24}
+.err{color:#f87171}
+</style>
+</head>
+<body>
+<div class="c">
+<h1>📝 陈小全风格标注进度</h1>
+<div class="s">AI 版陈小全项目 · 转录稿标注监控面板
+   <span id="live" style="color:#555;margin-left:10px">⏳ 加载中...</span>
+</div>
+
+<div class="card">
+<div class="stats">
+<div class="stat"><div class="sv" id="total">-</div><div class="sl">转录稿总数</div></div>
+<div class="stat"><div class="sv" id="done">-</div><div class="sl">已完成</div></div>
+<div class="stat"><div class="sv" id="remain">-</div><div class="sl">剩余</div></div>
+<div class="stat"><div class="sv" id="pct">-%</div><div class="sl">进度</div></div>
+</div>
+<div class="pb"><div class="pf" id="pf" style="width:0%"></div></div>
+<div class="st"><span id="ratio">-</span><span id="ut">-</span></div>
+</div>
+
+<div class="card">
+<div style="font-size:12px;font-weight:600;color:#fff;margin-bottom:10px">📄 当前正在处理</div>
+<div id="current" style="font-family:monospace;font-size:13px;color:#ccc">检查中...</div>
+</div>
+
+<div class="card">
+<div style="font-size:12px;font-weight:600;color:#fff;margin-bottom:10px">📜 标注日志（实时）</div>
+<div class="lg" id="log">等待日志输出...</div>
+</div>
+</div>
+
+<script>
+async function load() {
+  try {
+    const r = await fetch('/api/annotate_progress');
+    const d = await r.json();
+    document.getElementById('total').textContent = d.total;
+    document.getElementById('done').textContent = d.done;
+    document.getElementById('remain').textContent = d.remain;
+    document.getElementById('pct').textContent = d.pct + '%';
+    document.getElementById('pf').style.width = d.pct + '%';
+    document.getElementById('ratio').textContent = d.done + ' / ' + d.total;
+    document.getElementById('ut').textContent = '更新时间: ' + new Date().toLocaleTimeString();
+    document.getElementById('current').textContent = d.current || '无活跃任务';
+    const logEl = document.getElementById('log');
+    logEl.innerHTML = d.log.join('\n');
+    const live = document.getElementById('live');
+    if (d.running) {
+      live.textContent = '● 运行中'; live.style.color = '#4ade80';
+    } else {
+      live.textContent = '○ 未运行'; live.style.color = '#f87171';
+    }
+  } catch(e) {
+    document.getElementById('live').textContent = '○ 连接失败'; 
+    document.getElementById('live').style.color = '#f87171';
+  }
+}
+load();
+setInterval(load, 5000);
+</script>
+</body>
+</html>

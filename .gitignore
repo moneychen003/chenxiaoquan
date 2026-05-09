@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.python-version
+
+# 环境变量（永远不提交真实凭据）
+.env
+.env.local
+.env.*.local
+
+# === 不要提交版权材料 ===
+# 这些目录包含从公开源下载的音频/转录文件，原作者持有版权。
+# 即使工具是 MIT，**派生数据**仍可能侵权。请保留在本地，不要 push。
+downloads/
+transcripts/
+external_data/
+metadata/
+docx_articles/
+docx_articles_annotated/
+outputs/
+
+# 数据库
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# 日志
+logs/
+nohup.out
+*.log
+
+# yt-dlp
+cookies.txt
+*.part
+*.webm
+*.m4a
+*.opus
+yt-dlp
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
